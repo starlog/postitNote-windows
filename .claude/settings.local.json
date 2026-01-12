@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(dotnet new:*)",
+      "Bash(dotnet build:*)",
+      "Bash(dotnet run)",
+      "Bash(powershell -Command \"\nAdd-Type -AssemblyName System.Drawing\n$bmp = New-Object System.Drawing.Bitmap\\(32, 32\\)\n$g = [System.Drawing.Graphics]::FromImage\\($bmp\\)\n$g.Clear\\([System.Drawing.Color]::Transparent\\)\n$brush = New-Object System.Drawing.SolidBrush\\([System.Drawing.Color]::FromArgb\\(255, 255, 136\\)\\)\n$g.FillRectangle\\($brush, 2, 2, 28, 28\\)\n$pen = New-Object System.Drawing.Pen\\([System.Drawing.Color]::FromArgb\\(200, 200, 200\\), 1\\)\n$g.DrawRectangle\\($pen, 2, 2, 27, 27\\)\n$g.Dispose\\(\\)\n$icon = [System.Drawing.Icon]::FromHandle\\($bmp.GetHicon\\(\\)\\)\n$fs = New-Object System.IO.FileStream\\(''app.ico'', [System.IO.FileMode]::Create\\)\n$icon.Save\\($fs\\)\n$fs.Close\\(\\)\n$bmp.Dispose\\(\\)\n\")",
+      "Bash(dotnet publish:*)",
+      "Bash(ls:*)",
+      "Bash(git init:*)",
+      "Bash(git -C D:/src/postit status)",
+      "Bash(git -C D:/src/postit add -A)"
+    ]
+  }
+}

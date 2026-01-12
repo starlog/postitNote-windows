@@ -1,0 +1,122 @@
+<Window x:Class="PostItNotes.Windows.NoteWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Note"
+        Width="250" Height="250"
+        MinWidth="150" MinHeight="150"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        ResizeMode="CanResizeWithGrip"
+        Topmost="True"
+        ShowInTaskbar="False">
+
+    <Window.Resources>
+        <Style x:Key="ColorButton" TargetType="Button">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="Margin" Value="2"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="BorderBrush" Value="#888"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="2">
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
+
+    <Border x:Name="MainBorder" Background="#FFFF88" CornerRadius="3" BorderBrush="#CCC" BorderThickness="1">
+        <Border.Effect>
+            <DropShadowEffect BlurRadius="10" ShadowDepth="3" Opacity="0.3"/>
+        </Border.Effect>
+
+        <Grid>
+            <Grid.RowDefinitions>
+                <RowDefinition Height="28"/>
+                <RowDefinition Height="26"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- 타이틀 바 -->
+            <Grid Grid.Row="0" x:Name="TitleBar" Background="Transparent" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                    <ColumnDefinition Width="Auto"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- 색상 버튼들 -->
+                <StackPanel Grid.Column="0" Orientation="Horizontal" Margin="5,4,0,0">
+                    <Button Style="{StaticResource ColorButton}" Background="#FFFF88" Click="ColorButton_Click" Tag="#FFFF88"/>
+                    <Button Style="{StaticResource ColorButton}" Background="#88FF88" Click="ColorButton_Click" Tag="#88FF88"/>
+                    <Button Style="{StaticResource ColorButton}" Background="#88FFFF" Click="ColorButton_Click" Tag="#88FFFF"/>
+                    <Button Style="{StaticResource ColorButton}" Background="#FF88FF" Click="ColorButton_Click" Tag="#FF88FF"/>
+                    <Button Style="{StaticResource ColorButton}" Background="#FFBB88" Click="ColorButton_Click" Tag="#FFBB88"/>
+                </StackPanel>
+
+                <!-- 새 노트 버튼 -->
+                <Button Grid.Column="1" Content="+" Width="24" Height="24" Margin="0,2,2,0"
+                        Background="Transparent" BorderThickness="0"
+                        FontWeight="Bold" FontSize="16" Foreground="#666"
+                        Click="NewNoteButton_Click"
+                        ToolTip="New Note"
+                        VerticalAlignment="Top"/>
+
+                <!-- 닫기 버튼 -->
+                <Button Grid.Column="2" Content="X" Width="24" Height="24" Margin="0,2,4,0"
+                        Background="Transparent" BorderThickness="0"
+                        FontWeight="Bold" Foreground="#666"
+                        Click="CloseButton_Click"
+                        VerticalAlignment="Top"/>
+            </Grid>
+
+            <!-- 제목 입력란 -->
+            <TextBox Grid.Row="1" x:Name="TitleTextBox"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Margin="8,0,8,0"
+                     FontSize="13"
+                     FontWeight="SemiBold"
+                     FontFamily="Malgun Gothic"
+                     VerticalContentAlignment="Center"
+                     TextChanged="TitleTextBox_TextChanged">
+                <TextBox.Style>
+                    <Style TargetType="TextBox">
+                        <Style.Triggers>
+                            <Trigger Property="Text" Value="">
+                                <Setter Property="Background">
+                                    <Setter.Value>
+                                        <VisualBrush Stretch="None" AlignmentX="Left">
+                                            <VisualBrush.Visual>
+                                                <TextBlock Text="Title..." Foreground="#999" FontStyle="Italic" FontSize="13" Margin="2,0,0,0"/>
+                                            </VisualBrush.Visual>
+                                        </VisualBrush>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                        </Style.Triggers>
+                    </Style>
+                </TextBox.Style>
+            </TextBox>
+
+            <!-- 메모 내용 -->
+            <TextBox Grid.Row="2" x:Name="ContentTextBox"
+                     AcceptsReturn="True"
+                     AcceptsTab="True"
+                     TextWrapping="Wrap"
+                     Background="Transparent"
+                     BorderThickness="0"
+                     Margin="8,0,8,8"
+                     FontSize="14"
+                     FontFamily="Malgun Gothic"
+                     VerticalScrollBarVisibility="Auto"
+                     TextChanged="ContentTextBox_TextChanged"/>
+        </Grid>
+    </Border>
+</Window>
