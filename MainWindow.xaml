@@ -4,7 +4,8 @@
         Title="PostIt Notes"
         Width="300" Height="150"
         WindowStartupLocation="CenterScreen"
-        ResizeMode="NoResize">
+        ResizeMode="NoResize"
+        Icon="app.ico">
 
     <Grid Margin="20">
         <Grid.RowDefinitions>
