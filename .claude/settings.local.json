@@ -9,7 +9,15 @@
       "Bash(ls:*)",
       "Bash(git init:*)",
       "Bash(git -C D:/src/postit status)",
-      "Bash(git -C D:/src/postit add -A)"
+      "Bash(git -C D:/src/postit add -A)",
+      "Bash(git -C D:/src/postit commit -m \"$\\(cat <<''EOF''\n최초 커밋: PostItNotes WPF 애플리케이션\n\n- .NET 9 WPF 윈도우 애플리케이션\n- 포스트잇 스타일 메모 기능\n- 글로벌 단축키 지원\n- 빌드 스크립트 추가\n\nCo-Authored-By: Claude Opus 4.5 <noreply@anthropic.com>\nEOF\n\\)\")",
+      "Bash(git -C D:/src/postit remote add:*)",
+      "Bash(git -C D:/src/postit push -u origin master)",
+      "Bash(git add:*)",
+      "Bash(git commit:*)",
+      "Bash(git push)",
+      "Bash(python:*)",
+      "Bash(dotnet clean:*)"
     ]
   }
 }
