@@ -66,6 +66,12 @@ namespace PostItNotes
             var configItem = new Forms.ToolStripMenuItem("Data Folder...");
             configItem.Click += (s, args) => OpenConfig();
 
+            var exportItem = new Forms.ToolStripMenuItem("Export Notes...");
+            exportItem.Click += (s, args) => ExportNotes();
+
+            var importItem = new Forms.ToolStripMenuItem("Import Notes...");
+            importItem.Click += (s, args) => ImportNotes();
+
             var hotkeyItem = new Forms.ToolStripMenuItem("Hotkey Settings...");
             hotkeyItem.Click += (s, args) => OpenHotkeySettings();
 
@@ -80,6 +86,8 @@ namespace PostItNotes
             contextMenu.Items.Add(gatherNotesItem);
             contextMenu.Items.Add(separator1);
             contextMenu.Items.Add(configItem);
+            contextMenu.Items.Add(exportItem);
+            contextMenu.Items.Add(importItem);
             contextMenu.Items.Add(hotkeyItem);
             contextMenu.Items.Add(separator2);
             contextMenu.Items.Add(exitItem);
@@ -298,27 +306,111 @@ namespace PostItNotes
                 var newPath = dialog.SelectedPath;
                 _configService.SetDataDirectory(newPath);
 
-                // 기존 노트 윈도우 닫기
-                foreach (var window in _noteWindows.Values)
-                {
-                    window.NoteClosed -= OnNoteClosed;
-                    window.Close();
-                }
-                _noteWindows.Clear();
-
                 // 새 디렉토리에서 노트 로드
                 _noteService.ChangeDataDirectory(newPath);
-
-                foreach (var note in _noteService.GetAllNotes())
-                {
-                    OpenNoteWindow(note);
-                }
+                ReloadNoteWindows();
 
                 Forms.MessageBox.Show(
                     $"Data directory changed to:\n{newPath}",
                     "Config",
                     Forms.MessageBoxButtons.OK,
                     Forms.MessageBoxIcon.Information);
+            }
+        }
+
+        private void ExportNotes()
+        {
+            if (_noteService == null) return;
+
+            using var dialog = new Forms.SaveFileDialog
+            {
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                FileName = "postit-notes-export.json",
+                Title = "Export Notes"
+            };
+
+            if (dialog.ShowDialog() == Forms.DialogResult.OK)
+            {
+                try
+                {
+                    _noteService.ExportToFile(dialog.FileName);
+                    var count = _noteService.GetAllNotes().Count;
+                    Forms.MessageBox.Show(
+                        $"Exported {count} note(s) to:\n{dialog.FileName}",
+                        "Export",
+                        Forms.MessageBoxButtons.OK,
+                        Forms.MessageBoxIcon.Information);
+                }
+                catch (Exception ex)
+                {
+                    Forms.MessageBox.Show(
+                        $"Failed to export notes:\n{ex.Message}",
+                        "Export Error",
+                        Forms.MessageBoxButtons.OK,
+                        Forms.MessageBoxIcon.Error);
+                }
+            }
+        }
+
+        private void ImportNotes()
+        {
+            if (_noteService == null) return;
+
+            using var dialog = new Forms.OpenFileDialog
+            {
+                Filter = "JSON files (*.json)|*.json|All files (*.*)|*.*",
+                Title = "Import Notes",
+                CheckFileExists = true
+            };
+
+            if (dialog.ShowDialog() != Forms.DialogResult.OK) return;
+
+            // 기존 노트 처리 방식 선택: 예=전체 교체, 아니오=병합, 취소=중단
+            var choice = Forms.MessageBox.Show(
+                "Replace all existing notes with the imported file?\n\n" +
+                "Yes = Replace all\nNo = Merge (add imported notes)\nCancel = Abort",
+                "Import",
+                Forms.MessageBoxButtons.YesNoCancel,
+                Forms.MessageBoxIcon.Question);
+
+            if (choice == Forms.DialogResult.Cancel) return;
+            bool replace = choice == Forms.DialogResult.Yes;
+
+            try
+            {
+                int count = _noteService.ImportFromFile(dialog.FileName, replace);
+                ReloadNoteWindows();
+                Forms.MessageBox.Show(
+                    $"Imported {count} note(s) ({(replace ? "replaced all" : "merged")}).",
+                    "Import",
+                    Forms.MessageBoxButtons.OK,
+                    Forms.MessageBoxIcon.Information);
+            }
+            catch (Exception ex)
+            {
+                Forms.MessageBox.Show(
+                    $"Failed to import notes:\n{ex.Message}",
+                    "Import Error",
+                    Forms.MessageBoxButtons.OK,
+                    Forms.MessageBoxIcon.Error);
+            }
+        }
+
+        // 모든 노트 윈도우를 닫고 NoteService의 현재 노트로 다시 연다
+        private void ReloadNoteWindows()
+        {
+            if (_noteService == null) return;
+
+            foreach (var window in _noteWindows.Values)
+            {
+                window.NoteClosed -= OnNoteClosed;
+                window.Close();
+            }
+            _noteWindows.Clear();
+
+            foreach (var note in _noteService.GetAllNotes())
+            {
+                OpenNoteWindow(note);
             }
         }
 
