@@ -44,6 +44,9 @@ namespace PostItNotes
             var hideNotesItem = new Forms.ToolStripMenuItem("Hide Notes");
             hideNotesItem.Click += (s, args) => HideAllNotes();
 
+            var gatherNotesItem = new Forms.ToolStripMenuItem("Gather All into Display");
+            gatherNotesItem.Click += (s, args) => GatherAllIntoDisplay();
+
             var separator1 = new Forms.ToolStripSeparator();
 
             var configItem = new Forms.ToolStripMenuItem("Data Folder...");
@@ -60,6 +63,7 @@ namespace PostItNotes
             contextMenu.Items.Add(newNoteItem);
             contextMenu.Items.Add(showNotesItem);
             contextMenu.Items.Add(hideNotesItem);
+            contextMenu.Items.Add(gatherNotesItem);
             contextMenu.Items.Add(separator1);
             contextMenu.Items.Add(configItem);
             contextMenu.Items.Add(hotkeyItem);
@@ -219,6 +223,49 @@ namespace PostItNotes
             {
                 window.Hide();
             }
+        }
+
+        private void GatherAllIntoDisplay()
+        {
+            if (_noteWindows.Count == 0) return;
+
+            // 기본 화면의 보이는 작업 영역 (작업 표시줄 제외)
+            var area = SystemParameters.WorkArea;
+
+            const double margin = 20;   // 화면 가장자리 여백
+            const double gap = 10;      // 노트 사이 간격
+
+            // 좌측 상단부터 가로로 한 장씩 나열, 화면 폭을 넘으면 다음 줄로
+            double x = area.Left + margin;
+            double y = area.Top + margin;
+            double rowHeight = 0;
+
+            foreach (var window in _noteWindows.Values)
+            {
+                // 숨겨져 있거나 최소화된 노트를 다시 보이게 함
+                window.Show();
+                if (window.WindowState == WindowState.Minimized)
+                {
+                    window.WindowState = WindowState.Normal;
+                }
+
+                // 현재 줄에 들어갈 자리가 없으면 다음 줄로 줄바꿈
+                if (x + window.Width > area.Right - margin && x > area.Left + margin)
+                {
+                    x = area.Left + margin;
+                    y += rowHeight + gap;
+                    rowHeight = 0;
+                }
+
+                window.Left = x;
+                window.Top = y;
+                window.Activate();
+
+                x += window.Width + gap;
+                rowHeight = Math.Max(rowHeight, window.Height);
+            }
+
+            _notesVisible = true;
         }
 
         private void OpenConfig()

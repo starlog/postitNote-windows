@@ -17,7 +17,10 @@
       "Bash(git commit:*)",
       "Bash(git push)",
       "Bash(python:*)",
-      "Bash(dotnet clean:*)"
+      "Bash(dotnet clean:*)",
+      "PowerShell(dotnet publish *)",
+      "Bash(git checkout *)",
+      "PowerShell(Get-Process *)"
     ]
   }
 }
