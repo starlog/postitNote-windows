@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Threading;
 using System.Windows;
 using PostItNotes.Models;
 using PostItNotes.Services;
@@ -19,8 +20,21 @@ namespace PostItNotes
         private readonly Dictionary<string, NoteWindow> _noteWindows = new();
         private bool _notesVisible = true;
 
+        // 단일 인스턴스 보장용 뮤텍스 (앱 수명 동안 유지)
+        private Mutex? _singleInstanceMutex;
+
         private void Application_Startup(object sender, StartupEventArgs e)
         {
+            // 이미 실행 중인 인스턴스가 있으면 두 번째 인스턴스는 즉시 종료
+            _singleInstanceMutex = new Mutex(true, "PostItNotes_SingleInstance_Mutex", out bool createdNew);
+            if (!createdNew)
+            {
+                _singleInstanceMutex.Dispose();
+                _singleInstanceMutex = null;
+                Shutdown();
+                return;
+            }
+
             _configService = new ConfigService();
             _noteService = new NoteService(_configService.GetDataDirectory());
 
@@ -318,6 +332,14 @@ namespace PostItNotes
             {
                 _trayIcon.Visible = false;
                 _trayIcon.Dispose();
+            }
+
+            // 단일 인스턴스 뮤텍스 해제
+            if (_singleInstanceMutex != null)
+            {
+                _singleInstanceMutex.ReleaseMutex();
+                _singleInstanceMutex.Dispose();
+                _singleInstanceMutex = null;
             }
         }
     }
